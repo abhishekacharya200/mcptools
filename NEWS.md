@@ -26,6 +26,9 @@
   returned `NULL` and their late results were returned from the next call, and
   notifications sent before a result were mistaken for it.
 
+* `mcp_server()` now passes array arguments containing objects or arrays to
+  tools as lists, rather than flattening them into a single vector.
+
 # mcptools 1.0.3
 
 Fix a test that failed on CRAN M1mac machines.

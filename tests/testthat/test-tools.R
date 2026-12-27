@@ -370,3 +370,46 @@ test_that("ensure_session_connection() dials the discovered session", {
   expect_true(ensure_session_connection())
   expect_equal(dialed, 7L)
 })
+
+test_that("execute_tool_call() keeps arrays of objects as lists", {
+  received <- NULL
+  data <- list(
+    id = 1,
+    tool = function(edits) {
+      received <<- edits
+      "ok"
+    },
+    params = jsonlite::parse_json(
+      '{"name": "edit", "arguments": {"edits": [
+        {"action": "replace", "line": "1"},
+        {"action": "delete"}
+      ]}}'
+    )
+  )
+
+  res <- execute_tool_call(data)
+
+  expect_null(res$error)
+  expect_equal(
+    received,
+    list(list(action = "replace", line = "1"), list(action = "delete"))
+  )
+})
+
+test_that("execute_tool_call() simplifies arrays of strings (#42)", {
+  received <- NULL
+  data <- list(
+    id = 1,
+    tool = function(x) {
+      received <<- x
+      "ok"
+    },
+    params = jsonlite::parse_json(
+      '{"name": "echo", "arguments": {"x": ["a", "b"]}}'
+    )
+  )
+
+  execute_tool_call(data)
+
+  expect_equal(received, c("a", "b"))
+})

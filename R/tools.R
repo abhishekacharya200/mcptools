@@ -302,8 +302,13 @@ execute_tool_call <- function(data) {
     }
   }
 
+  # Simplify arrays of scalars to vectors, but leave arrays of objects (or of
+  # arrays) as lists so that their structure is preserved.
   args <- lapply(args, function(x) {
-    if (is.list(x) && is.null(names(x))) {
+    is_scalar <- function(el) is.null(el) || (is.atomic(el) && length(el) <= 1)
+    if (
+      is.list(x) && is.null(names(x)) && all(vapply(x, is_scalar, logical(1)))
+    ) {
       unlist(x, use.names = FALSE)
     } else {
       x
